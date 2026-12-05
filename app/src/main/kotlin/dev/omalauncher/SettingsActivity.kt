@@ -90,6 +90,7 @@ enum class SettingsPage {
     FaceStore,
 
     AppStore,
+    AndroidWidgets,
     Packages,
 
     Linux,

@@ -125,6 +125,7 @@ class Runtime(
     val gestures = Gestures(context, style) { appOf(this, it)?.spoken }
     val linuxApps = LinuxAppCatalog(context, proot)
     val androidApps = AndroidAppCatalog(context)
+    val appWidgets = AppWidgetCatalog(context)
     val usage = AppUsage(context)
     val themes = ThemeStore(context, proot, style, isLinux = { linux.running }, onConfigChanged = ::syncGuest)
     private val audio = AudioBridge(proot)

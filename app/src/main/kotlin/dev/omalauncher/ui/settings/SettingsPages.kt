@@ -26,6 +26,7 @@ import dev.omalauncher.ui.LocalPanelBack
 import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.home.GesturesScreen
 import dev.omalauncher.ui.home.PagesScreen
+import dev.omalauncher.ui.home.WidgetPickerScreen
 import dev.omalauncher.ui.store.ShareWidgetScreen
 import dev.omalauncher.ui.store.StoreScreen
 import dev.omalauncher.ui.store.StoreTab
@@ -124,6 +125,7 @@ private fun SettingsPage(
         SettingsPage.AppStore -> Store(runtime, homePage, close, StoreTab.Apps)
         SettingsPage.PanelStore -> Store(runtime, homePage, close, StoreTab.Panels)
         SettingsPage.WallpaperStore -> Store(runtime, homePage, close, StoreTab.Wallpapers)
+        SettingsPage.AndroidWidgets -> WidgetPickerScreen(runtime, homePage, onDismiss = close)
         SettingsPage.Packages -> PackagesScreen(runtime, onDismiss = close)
         SettingsPage.Linux -> LinuxScreen(runtime, onDismiss = close)
         SettingsPage.Licenses -> LicensesScreen(COMPONENTS, onDismiss = close)

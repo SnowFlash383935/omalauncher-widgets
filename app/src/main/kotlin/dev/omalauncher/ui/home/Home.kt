@@ -89,8 +89,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.res.stringResource
+import dev.omalauncher.AddWidgetActivity
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
+import dev.omalauncher.widgets.AndroidWidget
 import dev.omalauncher.linux.LinuxState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.text.BasicText
@@ -468,6 +470,16 @@ fun HomeScreen(
                                 state.sharing = spec
                             }
                         }
+                        if (item is AndroidWidget) {
+                            val awInfo = runtime.appWidgets.info(item.id)
+                            if (awInfo != null && runtime.appWidgets.reconfigurable(awInfo)) {
+                                val ctx = androidx.compose.ui.platform.LocalContext.current
+                                EditAction(stringResource(R.string.home_widget_settings)) {
+                                    state.editing = null
+                                    AddWidgetActivity.reconfigure(ctx, item.provider, item.id)
+                                }
+                            }
+                        }
                         EditAction(stringResource(R.string.home_remove), Palette.red) { remove(item) }
                     }
                 } }
@@ -663,6 +675,7 @@ private fun HomeTile(
     val engine = runtime.widgets
     val terminals = runtime.terminals
     val density = LocalDensity.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val open: () -> Unit =
         when (item) {
             is WidgetItem -> { -> engine.tap(item.spec) }
@@ -671,6 +684,7 @@ private fun HomeTile(
                 runtime.open(item)
             }
             is Folder -> { -> arrange.folder = item.key }
+            is AndroidWidget -> { -> restoreAndroidWidget(context, runtime, item) }
         }
     var keyed by remember(item.key) { mutableStateOf(false) }
     val dot by remember(item, runtime) {
@@ -678,7 +692,7 @@ private fun HomeTile(
             when (item) {
                 is Shortcut -> runtime.looks.hasDot(item)
                 is Folder -> item.apps.any(runtime.looks::hasDot)
-                is WidgetItem -> false
+                is WidgetItem, is AndroidWidget -> false
             }
         }
     }
@@ -736,6 +750,14 @@ private fun HomeTile(
                 modifier = tile,
                 onTap = open,
                 dot = dot,
+            )
+        is AndroidWidget ->
+            AppWidgetTile(
+                widget = item,
+                catalog = runtime.appWidgets,
+                focused = highlighted,
+                modifier = tile,
+                onRestore = open,
             )
     }
 }

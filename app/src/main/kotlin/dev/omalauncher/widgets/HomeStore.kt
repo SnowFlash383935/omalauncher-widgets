@@ -121,6 +121,7 @@ class HomeStore(
                             is WidgetItem -> WidgetTile(item.key, cell)
                             is Shortcut -> AppTile(fileKey(item.key), cell)
                             is Folder -> FolderTile(item.name, item.apps.map { fileKey(it.key) }, cell)
+                            is AndroidWidget -> AndroidWidgetTile(item.provider.flattenToShortString(), item.id, cell)
                         }
                     }
             if (tiles.isNotEmpty()) pages += TilePage(tiles)
@@ -151,6 +152,7 @@ class HomeStore(
                     is WidgetTile -> tile.file
                     is AppTile -> shortcutKey(tile.app)
                     is FolderTile -> tile.apps.firstNotNullOfOrNull(::shortcutKey)?.let { first -> shortcuts.items.firstOrNull { it.key == first }?.folder }
+                    is AndroidWidgetTile -> AndroidWidget.keyOf(tile.id)
                 }
             val item = key?.let(onHome::get)
             return when {
@@ -205,10 +207,12 @@ class HomeStore(
         var gone = false
         val placed = HashSet<String>()
         val widgets = ArrayList<Pair<WidgetSpec, Int>>()
+        val androidMoves = ArrayList<Pair<AndroidWidget, Int>>()
         val apps = ArrayList<Shortcut>()
         val folders = ArrayList<FolderEntry>()
         val cells = HashMap<String, Cell?>()
         val known = shortcuts.items.associateBy { it.key }
+        val knownAndroid = engine.androidWidgets.items.associateBy { it.id }
 
         fun widget(
             name: String,
@@ -277,9 +281,23 @@ class HomeStore(
                                 key = folder
                                 size = 1 to 1
                             }
+                            is AndroidWidgetTile -> {
+                                val aw = knownAndroid[tile.id]
+                                if (aw == null) {
+                                    problems += "$at: android widget ${tile.provider} (#${tile.id}) isn't bound on this phone"
+                                    return@forEachIndexed
+                                }
+                                if (!placed.add(aw.key)) {
+                                    problems += "$at: ${aw.key} is on home already; left out here"
+                                    return@forEachIndexed
+                                }
+                                androidMoves += aw to page
+                                key = aw.key
+                                size = aw.size
+                            }
                         }
                         if (key in cells) return@forEachIndexed
-                        cells[key] = cell(tile.cell, size, file.columns, cols, tile is WidgetTile, taken, at, problems)
+                        cells[key] = cell(tile.cell, size, file.columns, cols, tile is WidgetTile || tile is AndroidWidgetTile, taken, at, problems)
                     }
                 }
             }
@@ -288,6 +306,7 @@ class HomeStore(
         applying = true
         try {
             for ((spec, page) in widgets) if (layout.page(spec.file.name, Screen.MAIN) != page) engine.moveToPage(WidgetItem(spec), page, Screen.MAIN)
+            for ((aw, page) in androidMoves) if (aw.page != page) engine.androidWidgets.move(aw.key, page, Screen.MAIN)
             shortcuts.replace(apps, folders)
             for ((key, cell) in cells) if (cell == null) layout.clearCell(key, Screen.MAIN) else layout.set(key, cell, Screen.MAIN)
             makeRoom(Screen.MAIN, cells.keys)
