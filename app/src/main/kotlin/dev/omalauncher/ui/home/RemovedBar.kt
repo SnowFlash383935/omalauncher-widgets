@@ -45,6 +45,7 @@ internal fun RemovedBar(
     val name =
         when (val item = removed.item) {
             is WidgetItem -> item.spec.name
+            is dev.omalauncher.widgets.AndroidWidget -> item.label
             is Shortcut -> runtime.looks.label(item)
             is Folder -> item.name ?: stringResource(R.string.home_folder)
         }

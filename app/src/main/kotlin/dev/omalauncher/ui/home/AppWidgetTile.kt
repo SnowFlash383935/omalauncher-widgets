@@ -1,5 +1,6 @@
 package dev.omalauncher.ui.home
 
+import dev.omalauncher.theme.LauncherStyle
 import android.content.Context
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -26,9 +27,8 @@ import dev.omalauncher.AppWidgetCatalog
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
 import dev.omalauncher.sizeWidget
-import dev.omalauncher.ui.LauncherStyle
 import dev.omalauncher.ui.Mono
-import dev.omalauncher.ui.Palette
+import dev.omalauncher.theme.Palette
 import dev.omalauncher.ui.TextSize
 import dev.omalauncher.ui.tile
 import dev.omalauncher.widgets.AndroidWidget

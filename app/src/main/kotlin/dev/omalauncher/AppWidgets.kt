@@ -23,7 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import dev.omalauncher.linux.KernelSu
 import dev.omalauncher.widgets.AndroidWidget
 import dev.omalauncher.widgets.WidgetLayout
 import kotlinx.coroutines.CoroutineScope
@@ -123,9 +122,6 @@ class AppWidgetCatalog(
         info: AppWidgetProviderInfo,
     ): Boolean {
         if (runCatching { manager.bindAppWidgetIdIfAllowed(id, info.profile, info.provider, null) }.getOrDefault(false)) return true
-        if (KernelSu.grantAppWidgetBind(context.packageName)) {
-            return runCatching { manager.bindAppWidgetIdIfAllowed(id, info.profile, info.provider, null) }.getOrDefault(false)
-        }
         return false
     }
 

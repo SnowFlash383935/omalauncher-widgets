@@ -484,6 +484,7 @@ class WidgetEngine(
         when (item) {
             is WidgetItem -> removeWidget(item.spec, keepState = true)
             is Shortcut, is Folder -> shortcuts.remove(item.key)
+            is AndroidWidget -> androidWidgets.remove(item.key)
         }
         layout.remove(item.key)
         removed = Removed(item, kept, places)
