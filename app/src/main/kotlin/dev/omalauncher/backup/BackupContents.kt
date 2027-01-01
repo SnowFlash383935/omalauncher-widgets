@@ -99,7 +99,7 @@ object BackupContents {
             "announcements" to Prefs(BackupPart.Settings, types = mapOf("off" to Boolean::class, "dismissed" to Set::class)),
         )
 
-    val leftOutPrefs = setOf("app_usage", "github", "link", "calls", "steps", "screen_agent", "assistant", "permissions_refused")
+    val leftOutPrefs = setOf("app_usage", "github", "link", "calls", "steps", "screen_agent", "assistant", "permissions_refused", "app_widgets")
 
     fun savesFile(path: String): Boolean {
         if (BackupPart.entries.any { path in it.singleFiles }) return true
